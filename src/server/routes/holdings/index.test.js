@@ -163,7 +163,10 @@ describe('GET /holdings/{cph}', () => {
     expect(response.result).not.toContain('British Cattle Movement Service')
   })
 
-  test('returns 404 for a holding the user may not read', async () => {
+  test("returns 403 and the not authorised page for another keeper's holding", async () => {
+    // Arrange
+    getHoldingDetails.mockResolvedValueOnce({ cph: '12/345/0001' })
+
     // Act
     const response = await server.inject({
       method: 'GET',
@@ -175,9 +178,32 @@ describe('GET /holdings/{cph}', () => {
     })
 
     // Assert
-    expect(response.statusCode).toBe(404)
+    expect(response.statusCode).toBe(403)
+    expect(response.result).toContain(
+      'Sorry, you are not authorised to view this page'
+    )
     expect(getUserDetails).not.toHaveBeenCalled()
     expect(getCattleOnHolding).not.toHaveBeenCalled()
+  })
+
+  test('returns 404 for a holding that does not exist', async () => {
+    // Arrange
+    getHoldingDetails.mockResolvedValueOnce(null)
+
+    // Act
+    const response = await server.inject({
+      method: 'GET',
+      url: '/holdings/99/999/9999',
+      auth: {
+        strategy: HUB_AUTH_STRATEGY,
+        credentials: credentialsFor(['24/118/0042'])
+      }
+    })
+
+    // Assert
+    expect(response.statusCode).toBe(404)
+    expect(response.result).toContain('Page not found')
+    expect(getUserDetails).not.toHaveBeenCalled()
   })
 
   test('redirects an anonymous user to sign in', async () => {
@@ -310,7 +336,10 @@ describe('GET /holdings/{cph}/details', () => {
     expect(response.result).not.toContain('British Cattle Movement Service')
   })
 
-  test('returns 404 for a holding the user may not read', async () => {
+  test("returns 403 and the not authorised page for another keeper's holding", async () => {
+    // Arrange
+    getHoldingDetails.mockResolvedValueOnce({ cph: '12/345/0001' })
+
     // Act
     const response = await server.inject({
       method: 'GET',
@@ -322,8 +351,30 @@ describe('GET /holdings/{cph}/details', () => {
     })
 
     // Assert
+    expect(response.statusCode).toBe(403)
+    expect(response.result).toContain(
+      'Sorry, you are not authorised to view this page'
+    )
+    expect(getHoldingDetails).toHaveBeenCalledTimes(1)
+  })
+
+  test('returns 404 for a holding that does not exist', async () => {
+    // Arrange
+    getHoldingDetails.mockResolvedValueOnce(null)
+
+    // Act
+    const response = await server.inject({
+      method: 'GET',
+      url: '/holdings/99/999/9999/details',
+      auth: {
+        strategy: HUB_AUTH_STRATEGY,
+        credentials: credentialsFor(['24/118/0042'])
+      }
+    })
+
+    // Assert
     expect(response.statusCode).toBe(404)
-    expect(getHoldingDetails).not.toHaveBeenCalled()
+    expect(response.result).toContain('Page not found')
   })
 
   test('returns 404 when the BE4FE does not know the holding', async () => {

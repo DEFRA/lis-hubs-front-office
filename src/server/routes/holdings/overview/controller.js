@@ -1,42 +1,12 @@
-import Boom from '@hapi/boom'
-import { hasPermission } from '@defra/lis-hubs-infra-access/authorization'
 import { logger } from '@defra/lis-hubs-infra-core'
 
 import * as cattleHomeBe4FeClient from '#server/common/helpers/cattle-home-be4fe-client.js'
-import { speciesCards } from './cards/index.js'
 import { toHoldingOverviewViewModel } from './view-model.js'
 
 /**
  * @import { Request, ResponseObject, ResponseToolkit } from '@hapi/hapi'
  * @import { HoldingSummary } from './view-model.js'
  */
-
-const cphPattern = /^\d{2}\/\d{3}\/\d{4}$/
-
-/**
- * Route pre-handler. Only a user granted read on this CPH for at least one
- * species may view it. Not found rather than forbidden, so a holding's
- * existence isn't confirmed to someone not entitled to it.
- *
- * @param {Request} request
- * @param {ResponseToolkit} h
- * @returns {symbol | Boom.Boom} h.continue, or a 404
- */
-export function demandHoldingAccess(request, h) {
-  const { cph } = request.params
-  const { user } = request.auth.credentials
-
-  if (
-    cphPattern.test(cph) &&
-    speciesCards.some(({ permission }) =>
-      hasPermission(user, { permission, cph })
-    )
-  ) {
-    return h.continue
-  }
-
-  return Boom.notFound()
-}
 
 // "In progress" and "Cattle with errors" have no data source yet; those
 // tiles show zero until one exists.

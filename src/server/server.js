@@ -30,6 +30,7 @@ import { health } from '#server/routes/health/index.js'
 import { home } from '#server/routes/home/index.js'
 import { holdings } from '#server/routes/holdings/index.js'
 import { serveStaticFiles } from '#server/plugins/serve-static-files.js'
+import { holdingAccess } from '#server/plugins/holding-access.js'
 import { proxyErrorContext } from '#server/plugins/proxy-error-context.js'
 import { accessDenied } from '#server/routes/auth/access-denied/index.js'
 
@@ -131,6 +132,7 @@ export async function createServer() {
     // After the session and auth, as it keeps its token in the session once
     // the request is authenticated.
     { plugin: csrfPlugin, options: { tokenSource: 'session' } },
+    holdingAccess.plugin,
     accessDenied.plugin,
     health.plugin,
     createCookiesPlugin({ essentialCookies }),
