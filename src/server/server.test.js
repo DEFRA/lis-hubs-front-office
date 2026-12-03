@@ -10,17 +10,33 @@ import {
 
 import Boom from '@hapi/boom'
 
-const { getUserDetails } = vi.hoisted(() => ({
-  getUserDetails: vi.fn()
-}))
+const { getUserDetails, createUser, completeAuthorizationCodeGrant } =
+  vi.hoisted(() => ({
+    getUserDetails: vi.fn(),
+    createUser: vi.fn(),
+    completeAuthorizationCodeGrant: vi.fn()
+  }))
 
 vi.mock(
   '#server/common/helpers/cattle-home-be4fe-client.js',
   async (importOriginal) => ({
     ...(await importOriginal()),
-    getUserDetails
+    getUserDetails,
+    createUser
   })
 )
+// Only the tests that stub a grant get one; the rest reach the real helper.
+vi.mock('#server/common/helpers/auth/oidc.js', async (importOriginal) => {
+  const actual = await importOriginal()
+
+  return {
+    ...actual,
+    completeAuthorizationCodeGrant: (...args) =>
+      completeAuthorizationCodeGrant(...args) ??
+      actual.completeAuthorizationCodeGrant(...args)
+  }
+})
+
 import { HUB_AUTH_STRATEGY } from '@defra/lis-hubs-infra-access/authentication'
 import { ERROR_CONTEXT_PLUGIN_NAME } from '@defra/lis-infra-ui-services/errors'
 
@@ -50,6 +66,8 @@ describe('#frontOfficeServer', () => {
     vi.restoreAllMocks()
     config.set('maintenance.enabled', false)
     config.set('maintenance.availableFrom', '')
+    config.set('auth.allowList.enabled', false)
+    config.set('auth.allowList.emails', [])
   })
 
   beforeAll(async () => {
@@ -377,6 +395,138 @@ describe('#frontOfficeServer', () => {
       'No holdings are currently linked to this account.'
     )
     expect(result).not.toContain('govuk-table')
+  })
+})
+
+describe('#frontOfficeServer allow-list re-check', () => {
+  const refusedUser = {
+    sub: 'unapproved-farmer',
+    email: 'unapproved@example.com',
+    firstName: 'Unapproved',
+    lastName: 'Farmer'
+  }
+  let server
+
+  /**
+   * Carries a response's set-cookie headers onto a cookie header, newest value per name.
+   * @param {object} response - The injected response.
+   * @param {string} [cookie] - The cookie header sent with the request.
+   * @returns {string} The cookie header for the next request.
+   */
+  function cookiesFrom(response, cookie = '') {
+    const jar = new Map(
+      cookie
+        .split('; ')
+        .filter(Boolean)
+        .map((pair) => pair.split(/=(.*)/s).slice(0, 2))
+    )
+    for (const setCookie of [response.headers['set-cookie'] ?? []].flat()) {
+      const [name, value] = setCookie.split(';')[0].split(/=(.*)/s)
+      jar.set(name, value)
+    }
+
+    return [...jar].map(([name, value]) => `${name}=${value}`).join('; ')
+  }
+
+  async function signInRefused() {
+    completeAuthorizationCodeGrant.mockResolvedValueOnce({
+      user: refusedUser,
+      authSession: { ...refusedUser, idToken: 'id-token' },
+      accessToken: 'access-token',
+      returnUrl: '/'
+    })
+    const response = await server.inject({ method: 'GET', url: '/sso' })
+    expect(response.headers.location).toBe('/auth/access-denied')
+
+    return cookiesFrom(response)
+  }
+
+  beforeAll(async () => {
+    const { createServer } = await import('./server.js')
+    server = await createServer()
+    await server.initialize()
+  })
+
+  afterEach(() => {
+    vi.clearAllMocks()
+    config.set('auth.allowList.enabled', false)
+    config.set('auth.allowList.emails', [])
+  })
+
+  afterAll(async () => {
+    await server.stop({ timeout: 0 })
+  })
+
+  test('a session refused by the allow-list is let in on the next request once the address is on the list', async () => {
+    // Arrange
+    config.set('auth.allowList.enabled', true)
+    config.set('auth.allowList.emails', ['keeper@example.com'])
+    const cookie = await signInRefused()
+    const userDetails = {
+      subject: refusedUser.sub,
+      cphs: [
+        {
+          cph: '12/345/0001',
+          role: 'owner',
+          holding_id: 'holding-1',
+          holding_name: 'Oakfield Farm'
+        },
+        {
+          cph: '24/118/0042',
+          role: 'keeper',
+          holding_id: 'holding-2',
+          holding_name: 'Brook Farm'
+        }
+      ]
+    }
+    createUser.mockResolvedValue(userDetails)
+    getUserDetails.mockResolvedValue(userDetails)
+    config.set('auth.allowList.emails', [
+      'keeper@example.com',
+      refusedUser.email
+    ])
+
+    // Act
+    const readmitted = await server.inject({
+      method: 'GET',
+      url: '/',
+      headers: { cookie }
+    })
+    const home = await server.inject({
+      method: 'GET',
+      url: '/',
+      headers: { cookie: cookiesFrom(readmitted, cookie) }
+    })
+
+    // Assert
+    expect(readmitted.statusCode).toBe(302)
+    expect(readmitted.headers.location).toBe('/')
+    expect(home.statusCode).toBe(200)
+    expect(home.result).toContain(
+      '<h1 class="govuk-heading-xl">My holdings</h1>'
+    )
+    expect(home.result).toContain('12/345/0001')
+    expect(home.result).toContain('24/118/0042')
+    expect(createUser).toHaveBeenCalledTimes(1)
+  })
+
+  test('a refused session stays on /auth/access-denied while the address is not on the list', async () => {
+    // Arrange
+    config.set('auth.allowList.enabled', true)
+    config.set('auth.allowList.emails', ['keeper@example.com'])
+    const cookie = await signInRefused()
+
+    // Act
+    const response = await server.inject({
+      method: 'GET',
+      url: '/',
+      headers: { cookie }
+    })
+
+    // Assert
+    expect(response.statusCode).toBe(302)
+    expect(response.headers.location).toBe('/auth/access-denied')
+    expect(createUser).not.toHaveBeenCalled()
   })
 })
 

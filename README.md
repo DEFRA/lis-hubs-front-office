@@ -186,6 +186,9 @@ CDP portal for every deployed environment.
 | `PROXY_CIRCUIT_BREAKER_RESET_TIMEOUT`               | Time a spoke's circuit stays open before a probe request (ms)                                                   | `30000`                                 |
 | `MAPBOX_API_KEY`                                    | Secret. Mapbox API key                                                                                          | local placeholder                       |
 
+`AUTH_ALLOW_LIST_EMAILS` is the only source of the allow-list. Once an address is added and the
+hub redeployed, a keeper refused earlier gets in on their next page load, without signing in again.
+
 On CDP, the platform also sets `AWS_REGION` for service tokens. In lis-dev, the compose files set
 `AWS_ENDPOINT_URL_STS` to point at the fake STS.
 
