@@ -118,7 +118,16 @@ describe('#frontOfficeServer', () => {
     expect(response.result).not.toContain('govuk-cookie-banner')
     expect(response.result).toContain('Page not found')
     expect(response.result).toContain(
-      'If you typed the web address, check it is correct.'
+      'Sorry, we could not find the page you were looking for.'
+    )
+    expect(response.result).toContain(
+      '<a class="govuk-link" href="/">Home page</a>'
+    )
+    expect(response.result).toContain(
+      '<a class="govuk-link" href="/">Get started</a>'
+    )
+    expect(response.result).toContain(
+      '<a class="govuk-link" href="https://www.gov.uk/">GOV.UK</a>'
     )
   })
 
