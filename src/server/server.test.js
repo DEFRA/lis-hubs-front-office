@@ -8,7 +8,38 @@ import {
   vi
 } from 'vitest'
 
+import Boom from '@hapi/boom'
+
+const { getUserDetails } = vi.hoisted(() => ({
+  getUserDetails: vi.fn()
+}))
+
+vi.mock(
+  '#server/common/helpers/cattle-home-be4fe-client.js',
+  async (importOriginal) => ({
+    ...(await importOriginal()),
+    getUserDetails
+  })
+)
+import { HUB_AUTH_STRATEGY } from '@defra/lis-hubs-infra-access/authentication'
+import { ERROR_CONTEXT_PLUGIN_NAME } from '@defra/lis-infra-ui-services/errors'
+
 import { config } from '#config/config.js'
+
+const otherKeepersCredentials = {
+  user: {
+    sub: 'user-1',
+    statements: [
+      {
+        role: 'lis-role-cattle-read',
+        cphs: ['12/345/0001'],
+        permissions: ['lis-perm-cattle-read']
+      }
+    ]
+  },
+  authorizedSpecies: ['ctt'],
+  refused: false
+}
 
 describe('#frontOfficeServer', () => {
   const originalLogFormat = process.env.LOG_FORMAT
@@ -88,6 +119,51 @@ describe('#frontOfficeServer', () => {
     expect(response.result).toContain(
       'If you typed the web address, check it is correct.'
     )
+  })
+
+  test('shows the generic error page naming Your holdings when the home page cannot load', async () => {
+    // Arrange
+    getUserDetails.mockRejectedValueOnce(
+      Boom.serverUnavailable('be4fe unavailable')
+    )
+
+    // Act
+    const response = await server.inject({
+      method: 'GET',
+      url: '/',
+      auth: {
+        strategy: HUB_AUTH_STRATEGY,
+        credentials: otherKeepersCredentials
+      }
+    })
+
+    // Assert
+    expect(response.statusCode).toBe(503)
+    expect(response.result).toContain(
+      'Your holdings are currently unavailable.'
+    )
+    expect(response.result).toContain(
+      'Refresh the page in your browser or try again later.'
+    )
+    expect(response.result).not.toContain('>Try again later.<')
+    expect(response.result).not.toContain('British Cattle Movement Service')
+  })
+
+  test('an identity provider error on /sso still shows the 5xx page', async () => {
+    // Act
+    const response = await server.inject({
+      method: 'GET',
+      url: '/sso?error=access_denied&error_description=JOURNEY-CANARY-do-not-log'
+    })
+
+    // Assert
+    expect(response.statusCode).toBe(400)
+    expect(response.result).toContain(
+      'Sorry, there is a problem with the service'
+    )
+    expect(response.result).toContain('>Try again later.<')
+    expect(response.result).toContain('British Cattle Movement Service (BCMS)')
+    expect(response.result).not.toContain('are currently unavailable')
   })
 
   test('Should keep the hardening headers on the swapped error response', async () => {
@@ -291,5 +367,44 @@ describe('log format mapping', () => {
 
     // Assert
     expect(logger.format).toBe('ecs')
+  })
+})
+
+describe('error contexts', () => {
+  // Routes that render no page of their own: redirects, health, static files,
+  // the spokes' assets and the catch-all page not found.
+  const routesWithoutPages = new Set([
+    'get /auth/login',
+    'get /auth/logout',
+    'get /favicon.ico',
+    'get /health',
+    'get /public/google-tag.js',
+    'get /public/{param*}',
+    'get /sso',
+    '* /{unroutedPath*}'
+  ])
+
+  test('every page and form submission route declares a context', async () => {
+    // Arrange
+    const { createServer } = await import('./server.js')
+    const server = await createServer()
+
+    // Act
+    const withoutContext = server
+      .table()
+      .map((route) => ({
+        route: `${route.method} ${route.path}`,
+        context: route.settings.plugins[ERROR_CONTEXT_PLUGIN_NAME]?.context
+      }))
+      .filter(
+        ({ route, context }) =>
+          !context &&
+          !routesWithoutPages.has(route) &&
+          !route.startsWith('* /assets/')
+      )
+      .map(({ route }) => route)
+
+    // Assert
+    expect(withoutContext).toEqual([])
   })
 })

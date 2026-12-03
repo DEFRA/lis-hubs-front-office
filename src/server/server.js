@@ -30,6 +30,7 @@ import { health } from '#server/routes/health/index.js'
 import { home } from '#server/routes/home/index.js'
 import { holdings } from '#server/routes/holdings/index.js'
 import { serveStaticFiles } from '#server/plugins/serve-static-files.js'
+import { proxyErrorContext } from '#server/plugins/proxy-error-context.js'
 import { accessDenied } from '#server/routes/auth/access-denied/index.js'
 
 const serviceName = 'lis-hubs-front-office'
@@ -120,6 +121,7 @@ export async function createServer() {
     sessionCache,
     nunjucksConfig,
     createMaintenancePlugin({
+      enabled: config.get('maintenance.enabled'),
       availableFrom: config.get('maintenance.availableFrom'),
       healthPath: '/health',
       assetPath: config.get('assetPath')
@@ -134,6 +136,8 @@ export async function createServer() {
     createCookiesPlugin({ essentialCookies }),
     home.plugin,
     holdings.plugin,
+    // Before the proxy, so it sees the proxy's routes as they are added.
+    proxyErrorContext.plugin,
     proxy.plugin
   ])
 

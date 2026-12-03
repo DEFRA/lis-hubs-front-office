@@ -1,3 +1,4 @@
+import Boom from '@hapi/boom'
 import { HUB_AUTH_STRATEGY } from '@defra/lis-hubs-infra-access/authentication'
 import {
   afterAll,
@@ -134,6 +135,34 @@ describe('GET /holdings/{cph}', () => {
     expect(response.result).toContain('Contact BCMS')
   })
 
+  test('shows the generic error page naming Holding details when the overview cannot load', async () => {
+    // Arrange
+    getUserDetails.mockRejectedValueOnce(
+      Boom.serverUnavailable('be4fe unavailable')
+    )
+
+    // Act
+    const response = await server.inject({
+      method: 'GET',
+      url: '/holdings/12/345/0001',
+      auth: {
+        strategy: HUB_AUTH_STRATEGY,
+        credentials: credentialsFor(['12/345/0001'])
+      }
+    })
+
+    // Assert
+    expect(response.statusCode).toBe(503)
+    expect(response.result).toContain(
+      'Holding details are currently unavailable.'
+    )
+    expect(response.result).toContain(
+      'Refresh the page in your browser or try again later.'
+    )
+    expect(response.result).not.toContain('>Try again later.<')
+    expect(response.result).not.toContain('British Cattle Movement Service')
+  })
+
   test('returns 404 for a holding the user may not read', async () => {
     // Act
     const response = await server.inject({
@@ -251,6 +280,34 @@ describe('GET /holdings/{cph}/details', () => {
       /<dt class="govuk-summary-list__key">\s*Herd marks\s*<\/dt>/
     )
     expect(response.result).toContain('UK 111111<br>UK 222222<br>UK 333333')
+  })
+
+  test('shows the generic error page naming Holding details when the details cannot load', async () => {
+    // Arrange
+    getHoldingDetails.mockRejectedValueOnce(
+      Boom.serverUnavailable('be4fe unavailable')
+    )
+
+    // Act
+    const response = await server.inject({
+      method: 'GET',
+      url: '/holdings/12/345/0001/details',
+      auth: {
+        strategy: HUB_AUTH_STRATEGY,
+        credentials: credentialsFor(['12/345/0001'])
+      }
+    })
+
+    // Assert
+    expect(response.statusCode).toBe(503)
+    expect(response.result).toContain(
+      'Holding details are currently unavailable.'
+    )
+    expect(response.result).toContain(
+      'Refresh the page in your browser or try again later.'
+    )
+    expect(response.result).not.toContain('>Try again later.<')
+    expect(response.result).not.toContain('British Cattle Movement Service')
   })
 
   test('returns 404 for a holding the user may not read', async () => {

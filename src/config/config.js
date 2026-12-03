@@ -140,8 +140,14 @@ export const config = convict({
     env: 'HTTP_PROXY'
   },
   maintenance: {
+    enabled: {
+      doc: 'Whether the service is in scheduled maintenance: every page answers the service unavailable page with a 503 until this is turned off',
+      format: Boolean,
+      default: false,
+      env: 'MAINTENANCE_ENABLED'
+    },
     availableFrom: {
-      doc: 'When the service is available again, as a UK local date-time without an offset, e.g. 2026-11-19T09:00. Empty means the service is not in maintenance',
+      doc: 'When the service is available again, as a UK local date-time without an offset, e.g. 2026-11-19T09:00. Optional; shown only while maintenance is enabled',
       format: String,
       default: '',
       env: 'MAINTENANCE_AVAILABLE_FROM'
