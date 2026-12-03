@@ -151,7 +151,8 @@ CDP portal for every deployed environment.
 | `LOG_LEVEL`                                         | Log level                                                                                                       | `info`                                  |
 | `LOG_FORMAT`                                        | `ecs` or `pretty`                                                                                               | `ecs` in production, otherwise `pretty` |
 | `LOG_HASH_SECRET`                                   | Secret. Key for hashing sensitive values in logs                                                                | none                                    |
-| `MAINTENANCE_AVAILABLE_FROM`                        | UK local date-time (e.g. `2026-11-19T09:00`) to show the maintenance page until; empty means not in maintenance | empty                                   |
+| `MAINTENANCE_ENABLED`                               | Answer every page with the service unavailable page and a 503 until turned off                                  | `false`                                 |
+| `MAINTENANCE_AVAILABLE_FROM`                        | Optional time shown on the maintenance page, as a UK local date-time without an offset, e.g. `2026-11-19T09:00` | empty                                   |
 | `HUB_ORIGIN`                                        | Public origin of the hub                                                                                        | `http://localhost:3101`                 |
 | `SESSION_CACHE_ENGINE`                              | `memory` or `redis`                                                                                             | `memory`                                |
 | `SESSION_CACHE_NAME`                                | Session cache name                                                                                              | `front-office-session`                  |

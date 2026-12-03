@@ -48,6 +48,7 @@ describe('#frontOfficeServer', () => {
 
   afterEach(() => {
     vi.restoreAllMocks()
+    config.set('maintenance.enabled', false)
     config.set('maintenance.availableFrom', '')
   })
 
@@ -184,9 +185,36 @@ describe('#frontOfficeServer', () => {
     expect(response.headers['permissions-policy']).toBeDefined()
   })
 
-  test('Should answer with the service unavailable page while maintenance is set', async () => {
+  test('Should answer every page with the service unavailable page and a 503 when maintenance is enabled', async () => {
     // Arrange
+    config.set('maintenance.enabled', true)
     config.set('maintenance.availableFrom', '2026-11-19T09:00')
+    const maintenanceServer = await createServer()
+    await maintenanceServer.initialize()
+
+    // Act
+    const responses = await Promise.all(
+      ['/', '/holdings/22/001/0001/cattle', '/auth/login'].map((url) =>
+        maintenanceServer.inject({ method: 'GET', url })
+      )
+    )
+    await maintenanceServer.stop({ timeout: 0 })
+
+    // Assert
+    for (const response of responses) {
+      expect(response.statusCode).toBe(503)
+      expect(response.result).toContain('Sorry, the service is unavailable')
+      expect(response.result).toContain(
+        'You will be able to use the service from 9am on Thursday 19 November 2026.'
+      )
+      expect(response.headers['retry-after']).toBeDefined()
+    }
+  })
+
+  test('Should say the service will be available later when maintenance is enabled with no time', async () => {
+    // Arrange
+    config.set('maintenance.enabled', true)
+    config.set('maintenance.availableFrom', '')
     const maintenanceServer = await createServer()
     await maintenanceServer.initialize()
 
@@ -200,29 +228,16 @@ describe('#frontOfficeServer', () => {
     // Assert
     expect(response.statusCode).toBe(503)
     expect(response.result).toContain('Sorry, the service is unavailable')
-    expect(response.headers['retry-after']).toBeDefined()
+    expect(response.result).toContain(
+      'You will be able to use the service later.'
+    )
+    expect(response.headers['retry-after']).toBeUndefined()
   })
 
-  test('Should keep the health check up while maintenance is set', async () => {
+  test('Should serve pages as normal when only the time is set', async () => {
     // Arrange
+    config.set('maintenance.enabled', false)
     config.set('maintenance.availableFrom', '2026-11-19T09:00')
-    const maintenanceServer = await createServer()
-    await maintenanceServer.initialize()
-
-    // Act
-    const response = await maintenanceServer.inject({
-      method: 'GET',
-      url: '/health'
-    })
-    await maintenanceServer.stop({ timeout: 0 })
-
-    // Assert
-    expect(response.statusCode).toBe(200)
-  })
-
-  test('Should serve the service as normal when maintenance is not set', async () => {
-    // Arrange
-    config.set('maintenance.availableFrom', '')
     const normalServer = await createServer()
     await normalServer.initialize()
 
@@ -238,6 +253,24 @@ describe('#frontOfficeServer', () => {
     expect(response.result).toContain('Livestock Information')
     expect(response.result).not.toContain('Sorry, the service is unavailable')
     expect(response.headers['retry-after']).toBeUndefined()
+  })
+
+  test('Should keep /health up during maintenance', async () => {
+    // Arrange
+    config.set('maintenance.enabled', true)
+    config.set('maintenance.availableFrom', '2026-11-19T09:00')
+    const maintenanceServer = await createServer()
+    await maintenanceServer.initialize()
+
+    // Act
+    const response = await maintenanceServer.inject({
+      method: 'GET',
+      url: '/health'
+    })
+    await maintenanceServer.stop({ timeout: 0 })
+
+    // Assert
+    expect(response.statusCode).toBe(200)
   })
 
   test('Should render the holdings table', async () => {
