@@ -13,7 +13,7 @@ vi.mock('./view-model.js', () => ({
 
 import { logger } from '@defra/lis-hubs-infra-core'
 
-import { demandHoldingAccess, holdingOverviewController } from './controller.js'
+import { holdingOverviewController } from './controller.js'
 
 const mocks = {
   getUserDetails: vi.mocked(cattleHomeBe4FeClient.getUserDetails),
@@ -39,38 +39,6 @@ function requestFor(cph, cphsGranted = [cph]) {
     }
   }
 }
-
-describe('demandHoldingAccess()', () => {
-  const h = { continue: Symbol('continue') }
-
-  test('continues when the user may read cattle on the CPH', () => {
-    // Act
-    const result = demandHoldingAccess(requestFor('12/345/0001'), h)
-
-    // Assert
-    expect(result).toBe(h.continue)
-  })
-
-  test('returns not found when the user has no cattle read on the CPH', () => {
-    // Act
-    const result = demandHoldingAccess(
-      requestFor('12/345/0001', ['24/118/0042']),
-      h
-    )
-
-    // Assert
-    expect(result.isBoom).toBe(true)
-    expect(result.output.statusCode).toBe(404)
-  })
-
-  test('returns not found for a CPH that is not county/parish/holding', () => {
-    // Act
-    const result = demandHoldingAccess(requestFor('12/345', ['12/345']), h)
-
-    // Assert
-    expect(result.output.statusCode).toBe(404)
-  })
-})
 
 describe('holdingOverviewController', () => {
   afterEach(() => {

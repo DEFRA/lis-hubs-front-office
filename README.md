@@ -151,7 +151,8 @@ CDP portal for every deployed environment.
 | `LOG_LEVEL`                                         | Log level                                                                                                       | `info`                                  |
 | `LOG_FORMAT`                                        | `ecs` or `pretty`                                                                                               | `ecs` in production, otherwise `pretty` |
 | `LOG_HASH_SECRET`                                   | Secret. Key for hashing sensitive values in logs                                                                | none                                    |
-| `MAINTENANCE_AVAILABLE_FROM`                        | UK local date-time (e.g. `2026-11-19T09:00`) to show the maintenance page until; empty means not in maintenance | empty                                   |
+| `MAINTENANCE_ENABLED`                               | Answer every page with the service unavailable page and a 503 until turned off                                  | `false`                                 |
+| `MAINTENANCE_AVAILABLE_FROM`                        | Optional time shown on the maintenance page, as a UK local date-time without an offset, e.g. `2026-11-19T09:00` | empty                                   |
 | `HUB_ORIGIN`                                        | Public origin of the hub                                                                                        | `http://localhost:3101`                 |
 | `SESSION_CACHE_ENGINE`                              | `memory` or `redis`                                                                                             | `memory`                                |
 | `SESSION_CACHE_NAME`                                | Session cache name                                                                                              | `front-office-session`                  |
@@ -184,6 +185,9 @@ CDP portal for every deployed environment.
 | `PROXY_CIRCUIT_BREAKER_FAILURE_THRESHOLD`           | Consecutive transport failures before a spoke's circuit opens                                                   | `5`                                     |
 | `PROXY_CIRCUIT_BREAKER_RESET_TIMEOUT`               | Time a spoke's circuit stays open before a probe request (ms)                                                   | `30000`                                 |
 | `MAPBOX_API_KEY`                                    | Secret. Mapbox API key                                                                                          | local placeholder                       |
+
+`AUTH_ALLOW_LIST_EMAILS` is the only source of the allow-list. Once an address is added and the
+hub redeployed, a keeper refused earlier gets in on their next page load, without signing in again.
 
 On CDP, the platform also sets `AWS_REGION` for service tokens. In lis-dev, the compose files set
 `AWS_ENDPOINT_URL_STS` to point at the fake STS.

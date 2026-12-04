@@ -1,5 +1,7 @@
 /** @import { Server } from '@hapi/hapi' */
 
+import { withErrorContext } from '@defra/lis-infra-ui-services/errors'
+
 import { homeController } from './controller.js'
 
 export const home = {
@@ -10,12 +12,16 @@ export const home = {
      * @param {Server} server - The Hapi server
      */
     register(server) {
-      server.route({
-        method: 'GET',
-        path: '/',
-        options: { auth: { mode: 'try' } },
-        ...homeController
-      })
+      server.route(
+        withErrorContext('Your holdings', [
+          {
+            method: 'GET',
+            path: '/',
+            options: { auth: { mode: 'try' } },
+            ...homeController
+          }
+        ])
+      )
     }
   }
 }
