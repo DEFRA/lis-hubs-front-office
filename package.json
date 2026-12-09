@@ -40,9 +40,9 @@
   "author": "Defra DDTS",
   "license": "OGL-UK-3.0",
   "dependencies": {
-    "@defra/lis-hubs-infra-access": "^0.48.4",
-    "@defra/lis-hubs-infra-core": "^0.38.5",
-    "@defra/lis-hubs-infra-registry": "^0.15.10",
+    "@defra/lis-hubs-infra-access": "^0.50.0",
+    "@defra/lis-hubs-infra-core": "^0.40.0",
+    "@defra/lis-hubs-infra-registry": "^0.17.0",
     "@defra/lis-infra-ui-services": "^0.61.0",
     "@hapi/boom": "10.0.1",
     "@hapi/hapi": "21.4.14",
