@@ -38,8 +38,8 @@ describe('proxyErrorContext', () => {
   })
 
   test.each([
-    ['/holdings/12/345/6789/cattle', 'Cattle on this holding'],
-    ['/holdings/12/345/6789/cattle/animals', 'Cattle on this holding'],
+    ['/holdings/12/345/6789/cattle', 'Cattle on holding'],
+    ['/holdings/12/345/6789/cattle/animals', 'Cattle on holding'],
     ['/holdings/12/345/6789/cattle/register/tag-list', 'Birth registrations'],
     ['/holdings/12/345/6789/cattle/move', 'Cattle movements'],
     ['/holdings/12/345/6789/cattle/death/submit', 'Death reports'],
