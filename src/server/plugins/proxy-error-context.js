@@ -11,7 +11,7 @@ import { ERROR_CONTEXT_PLUGIN_NAME } from '@defra/lis-infra-ui-services/errors'
  * passes through unchanged. Asset mounts have no page, so no context.
  */
 export const proxyErrorContexts = {
-  '/holdings/{cph*3}/cattle/{path*}': 'Cattle on this holding',
+  '/holdings/{cph*3}/cattle/{path*}': 'Cattle on holding',
   '/holdings/{cph*3}/cattle/register/{path*}': 'Birth registrations',
   '/holdings/{cph*3}/cattle/move/{path*}': 'Cattle movements',
   '/holdings/{cph*3}/cattle/death/{path*}': 'Death reports',
