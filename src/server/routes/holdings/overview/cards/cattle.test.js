@@ -50,8 +50,12 @@ describe('toCattleSection()', () => {
           href: '/holdings/12/345/0001/cattle/register'
         },
         {
-          text: 'Report a cattle movement',
-          href: '/holdings/12/345/0001/cattle/move'
+          text: 'Report a cattle off-movement',
+          href: '/holdings/12/345/0001/cattle/move/off'
+        },
+        {
+          text: 'Report a cattle on-movement',
+          href: '/holdings/12/345/0001/cattle/move/on'
         },
         {
           text: 'Report a cattle death',
@@ -83,7 +87,7 @@ describe('toCattleSection()', () => {
     expect(result.unavailableText).toBe(
       'Cattle information is currently unavailable. Refresh the page in your browser or try again later.'
     )
-    expect(result.services).toHaveLength(3)
+    expect(result.services).toHaveLength(4)
     expect(result.help).toHaveLength(2)
   })
 
@@ -121,6 +125,37 @@ describe('toCattleSection()', () => {
         href: '/holdings/12/345/0001/cattle/register'
       }
     ])
+  })
+
+  test('lists both movement links for cattle-move write and neither for cattle-move admin alone', () => {
+    // Arrange
+    const summary = {
+      cph: '12/345/0001',
+      cattle: { on_holding: 1, in_progress: 0, with_errors: 0 }
+    }
+
+    // Act
+    const writer = toCattleSection(
+      summary,
+      userWith(['lis-perm-cattle-move-write'])
+    )
+    const admin = toCattleSection(
+      summary,
+      userWith(['lis-perm-cattle-move-admin'])
+    )
+
+    // Assert
+    expect(writer.services).toEqual([
+      {
+        text: 'Report a cattle off-movement',
+        href: '/holdings/12/345/0001/cattle/move/off'
+      },
+      {
+        text: 'Report a cattle on-movement',
+        href: '/holdings/12/345/0001/cattle/move/on'
+      }
+    ])
+    expect(admin.services).toEqual([])
   })
 
   test('lists no services when the user may only use them on another holding', () => {
