@@ -32,7 +32,8 @@ import { getMountPath } from '@defra/lis-hubs-infra-registry'
  * @property {Link[]} help guidance and contact links for the species
  */
 
-// Each cattle service, behind the permission to use it on the holding.
+// Each cattle service, behind the permission to use it on the holding; `path`
+// is appended to the spoke's holding mount.
 const services = [
   {
     text: 'Register a cattle birth',
@@ -40,8 +41,15 @@ const services = [
     permission: PERMISSIONS.cattleRegisterWrite
   },
   {
-    text: 'Report a cattle movement',
+    text: 'Report a cattle off-movement',
     module: 'cattle-move',
+    path: '/off',
+    permission: PERMISSIONS.cattleMoveWrite
+  },
+  {
+    text: 'Report a cattle on-movement',
+    module: 'cattle-move',
+    path: '/on',
     permission: PERMISSIONS.cattleMoveWrite
   },
   {
@@ -98,9 +106,9 @@ export function toCattleSection({ cph, cattle }, user) {
       : 'Cattle information is currently unavailable. Refresh the page in your browser or try again later.',
     services: services
       .filter(({ permission }) => hasPermission(user, { permission, cph }))
-      .map(({ text, module }) => ({
+      .map(({ text, module, path = '' }) => ({
         text,
-        href: getMountPath(module, 'holding', { cph })
+        href: `${getMountPath(module, 'holding', { cph })}${path}`
       })),
     help
   }
