@@ -1,3 +1,6 @@
+{# LRS-0548 Holding sections
+   LRS-0546 Holding details
+   LRS-0549 Correspondence details #}
 {% extends 'layouts/page.njk' %}
 
 {% from "not-supplied/macro.njk" import notSupplied %}
@@ -35,14 +38,14 @@
   {% endif %}
 
   {{ lisSubNavigation({
-    label: "Holding sections",
+    label: copy('LRS-0548'),
     classes: "govuk-!-margin-bottom-5",
     items: tabs
   }) }}
 
-  <h2 class="govuk-heading-m">Holding details</h2>
+  <h2 class="govuk-heading-m">{{ copy('LRS-0546') }}</h2>
   {{ summaryRowsFor(holdingRows) }}
 
-  <h2 class="govuk-heading-m">Correspondence details</h2>
+  <h2 class="govuk-heading-m">{{ copy('LRS-0549') }}</h2>
   {{ summaryRowsFor(correspondenceRows) }}
 {% endblock %}

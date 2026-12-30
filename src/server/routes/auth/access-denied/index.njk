@@ -1,12 +1,17 @@
+{# LRS-0510 You do not have permission to use this service yet
+   LRS-0511 We're currently testing a new livestock service for a small group of invited users...
+   LRS-0512 You can still use...
+   LRS-0513 If you think you should have access, contact the...
+   LRS-0514 Sign out #}
 {% extends 'layouts/page.njk' %}
 
 {% block content %}
-  <h1 class="govuk-heading-xl">You do not have permission to use this service yet</h1>
+  <h1 class="govuk-heading-xl">{{ copy('LRS-0510') }}</h1>
 
-  <p class="govuk-body">We're currently testing a new livestock service for a small group of invited users. Your account does not yet have access.</p>
-  <p class="govuk-body">You can still use <a class="govuk-link" href="https://www.gov.uk/cattle-tracing-online">Cattle Tracing Service (CTS) Online</a>.</p>
-  <p class="govuk-body">If you think you should have access, contact the <a class="govuk-link" href="{{ errorPages.contactHref }}">British Cattle Movement Service (BCMS)</a>.</p>
+  <p class="govuk-body">{{ copy('LRS-0511') }}</p>
+  <p class="govuk-body">{{ copy('LRS-0512', { ctsHref: 'https://www.gov.uk/cattle-tracing-online' }) }}</p>
+  <p class="govuk-body">{{ copy('LRS-0513', { contactHref: errorPages.contactHref }) }}</p>
   {% if signOutHref %}
-    <a href="{{ signOutHref }}" role="button" draggable="false" class="govuk-button" data-module="govuk-button">Sign out</a>
+    <a href="{{ signOutHref }}" role="button" draggable="false" class="govuk-button" data-module="govuk-button">{{ copy('LRS-0514') }}</a>
   {% endif %}
 {% endblock %}

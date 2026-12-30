@@ -1,5 +1,7 @@
 import { ERROR_CONTEXT_PLUGIN_NAME } from '@defra/lis-infra-ui-services/errors'
 
+import { copy } from '#server/copy/index.js'
+
 /** @import { Server } from '@hapi/hapi' */
 
 /**
@@ -11,11 +13,16 @@ import { ERROR_CONTEXT_PLUGIN_NAME } from '@defra/lis-infra-ui-services/errors'
  * passes through unchanged. Asset mounts have no page, so no context.
  */
 export const proxyErrorContexts = {
-  '/holdings/{cph*3}/cattle/{path*}': 'Cattle on holding',
-  '/holdings/{cph*3}/cattle/register/{path*}': 'Birth registrations',
-  '/holdings/{cph*3}/cattle/move/{path*}': 'Cattle movements',
-  '/holdings/{cph*3}/cattle/death/{path*}': 'Death reports',
-  '/animals/cattle/{path*}': 'Cattle details'
+  // LRS-0504 Cattle on holding
+  '/holdings/{cph*3}/cattle/{path*}': copy('LRS-0504'),
+  // LRS-0505 Birth registrations
+  '/holdings/{cph*3}/cattle/register/{path*}': copy('LRS-0505'),
+  // LRS-0506 Cattle movements
+  '/holdings/{cph*3}/cattle/move/{path*}': copy('LRS-0506'),
+  // LRS-0507 Death reports
+  '/holdings/{cph*3}/cattle/death/{path*}': copy('LRS-0507'),
+  // LRS-0508 Cattle details
+  '/animals/cattle/{path*}': copy('LRS-0508')
 }
 
 const PROXY_PLUGIN_NAME = 'proxy'

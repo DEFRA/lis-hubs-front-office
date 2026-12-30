@@ -1,5 +1,6 @@
 import { hasPermission } from '@defra/lis-hubs-infra-access/authorization'
 
+import { copy } from '#server/copy/index.js'
 import { speciesCards } from './cards/index.js'
 
 /**
@@ -27,8 +28,10 @@ export function toHoldingOverviewViewModel(summary, user) {
     holdingName,
     cph,
     tabs: [
-      { text: 'Overview', href: `/holdings/${cph}`, active: true },
-      { text: 'Holding details', href: `/holdings/${cph}/details` }
+      // LRS-0547 Overview
+      { text: copy('LRS-0547'), href: `/holdings/${cph}`, active: true },
+      // LRS-0546 Holding details
+      { text: copy('LRS-0546'), href: `/holdings/${cph}/details` }
     ],
     speciesSections: speciesCards
       .filter(({ permission }) => hasPermission(user, { permission, cph }))

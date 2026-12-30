@@ -2,6 +2,7 @@
 
 import { MODULES, SPECIES } from '@defra/lis-hubs-infra-registry'
 
+import { copy } from '#server/copy/index.js'
 import * as cattleHomeBe4FeClient from '#server/common/helpers/cattle-home-be4fe-client.js'
 import { toHoldingsFromUserCphs } from '#server/common/helpers/cattle-home-be4fe-mapping.js'
 
@@ -19,8 +20,10 @@ export const homeController = {
 
     if (!authenticatedUser) {
       return h.view('home/welcome', {
-        pageTitle: 'Welcome',
-        heading: 'Livestock Information Service (LIS) for cattle',
+        // LRS-0516 Welcome
+        pageTitle: copy('LRS-0516'),
+        // LRS-0517 Livestock Information Service (LIS) for cattle
+        heading: copy('LRS-0517'),
         supportedSpecies: SPECIES,
         supportedSpokes: MODULES,
         loginUrl: '/auth/login?returnUrl=/'
@@ -33,7 +36,8 @@ export const homeController = {
 
     if (holdings.length === 0) {
       return h.view('home/no-holdings', {
-        pageTitle: 'My holdings'
+        // LRS-0540 My holdings
+        pageTitle: copy('LRS-0540')
       })
     }
     if (holdings.length === 1) {
@@ -41,7 +45,8 @@ export const homeController = {
     }
 
     return h.view('home/holdings', {
-      pageTitle: 'My holdings',
+      // LRS-0540 My holdings
+      pageTitle: copy('LRS-0540'),
       holdings
     })
   }

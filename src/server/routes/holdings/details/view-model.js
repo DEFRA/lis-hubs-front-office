@@ -1,5 +1,7 @@
 /** @import { HoldingDetails } from '#server/common/helpers/cattle-home-be4fe-client.js' */
 
+import { copy } from '#server/copy/index.js'
+
 /**
  * One summary list row. A missing or empty value shows `emptyText` when
  * given, otherwise the "Not supplied" tag.
@@ -27,32 +29,42 @@ export function toHoldingDetailsViewModel(cph, holding) {
 
   /** @type {SummaryRow[]} */
   const holdingRows = [
-    { key: 'CPH number', text: cph },
-    { key: 'Holding name', text: name },
-    { key: 'Address', lines: (holding.address ?? []).filter(Boolean) },
+    // LRS-0550 CPH number
+    { key: copy('LRS-0550'), text: cph },
+    // LRS-0542 Holding name
+    { key: copy('LRS-0542'), text: name },
+    // LRS-0551 Address
+    { key: copy('LRS-0551'), lines: (holding.address ?? []).filter(Boolean) },
     {
-      key: herdMarks.length > 1 ? 'Herd marks' : 'Herd mark',
+      // LRS-0552 Herd marks
+      // LRS-0553 Herd mark
+      key: herdMarks.length > 1 ? copy('LRS-0552') : copy('LRS-0553'),
       lines: herdMarks,
-      emptyText: 'Not recorded'
+      // LRS-0554 Not recorded
+      emptyText: copy('LRS-0554')
     }
   ]
 
   /** @type {SummaryRow[]} */
   const correspondenceRows = [
     {
-      key: 'Address',
+      // LRS-0551 Address
+      key: copy('LRS-0551'),
       lines: (holding.correspondence_address ?? []).filter(Boolean)
     }
   ]
 
   return {
-    pageTitle: `Holding details - ${name || cph}`,
+    // LRS-0546 Holding details
+    pageTitle: `${copy('LRS-0546')} - ${name || cph}`,
     cph,
     holdingName: name,
     tabs: [
-      { text: 'Overview', href: `/holdings/${cph}` },
+      // LRS-0547 Overview
+      { text: copy('LRS-0547'), href: `/holdings/${cph}` },
       {
-        text: 'Holding details',
+        // LRS-0546 Holding details
+        text: copy('LRS-0546'),
         href: `/holdings/${cph}/details`,
         active: true
       }

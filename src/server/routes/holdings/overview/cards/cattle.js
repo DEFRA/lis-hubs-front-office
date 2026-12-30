@@ -4,6 +4,8 @@ import {
 } from '@defra/lis-hubs-infra-access/authorization'
 import { getMountPath } from '@defra/lis-hubs-infra-registry'
 
+import { copy } from '#server/copy/index.js'
+
 /**
  * @import { HoldingSummary } from '../view-model.js'
  */
@@ -36,24 +38,28 @@ import { getMountPath } from '@defra/lis-hubs-infra-registry'
 // is appended to the spoke's holding mount.
 const services = [
   {
-    text: 'Register a cattle birth',
+    // LRS-0563 Register a cattle birth
+    text: copy('LRS-0563'),
     module: 'cattle-register',
     permission: PERMISSIONS.cattleRegisterWrite
   },
   {
-    text: 'Report a cattle off-movement',
+    // LRS-0564 Report a cattle off-movement
+    text: copy('LRS-0564'),
     module: 'cattle-move',
     path: '/off',
     permission: PERMISSIONS.cattleMoveWrite
   },
   {
-    text: 'Report a cattle on-movement',
+    // LRS-0565 Report a cattle on-movement
+    text: copy('LRS-0565'),
     module: 'cattle-move',
     path: '/on',
     permission: PERMISSIONS.cattleMoveWrite
   },
   {
-    text: 'Report a cattle death',
+    // LRS-0566 Report a cattle death
+    text: copy('LRS-0566'),
     module: 'cattle-death',
     permission: PERMISSIONS.cattleDeathWrite
   }
@@ -61,11 +67,13 @@ const services = [
 
 const help = [
   {
-    text: 'GOV.UK guidance for cattle',
+    // LRS-0567 GOV.UK guidance for cattle
+    text: copy('LRS-0567'),
     href: 'https://www.gov.uk/government/collections/keeping-cattle-bison-and-buffalo-in-england-and-wales'
   },
   {
-    text: 'Contact BCMS',
+    // LRS-0568 Contact BCMS
+    text: copy('LRS-0568'),
     href: 'https://www.gov.uk/government/organisations/british-cattle-movement-service'
   }
 ]
@@ -84,26 +92,33 @@ const help = [
 export function toCattleSection({ cph, cattle }, user) {
   return {
     code: 'ctt',
-    label: 'Cattle',
+    // LRS-0559 Cattle
+    label: copy('LRS-0559'),
     cards: cattle
       ? [
           {
-            label: 'Cattle on holding',
+            // LRS-0504 Cattle on holding
+            label: copy('LRS-0504'),
             count: cattle.on_holding,
             status: 'green',
             href: getMountPath('cattle-home', 'holding', { cph })
           },
-          { label: 'In progress', count: cattle.in_progress, status: 'amber' },
           {
-            label: 'Cattle with errors',
+            // LRS-0560 In progress
+            label: copy('LRS-0560'),
+            count: cattle.in_progress,
+            status: 'amber'
+          },
+          {
+            // LRS-0561 Cattle with errors
+            label: copy('LRS-0561'),
             count: cattle.with_errors,
             status: 'red'
           }
         ]
       : [],
-    unavailableText: cattle
-      ? undefined
-      : 'Cattle information is currently unavailable. Refresh the page in your browser or try again later.',
+    // LRS-0562 Cattle information is currently unavailable...
+    unavailableText: cattle ? undefined : copy('LRS-0562'),
     services: services
       .filter(({ permission }) => hasPermission(user, { permission, cph }))
       .map(({ text, module, path = '' }) => ({

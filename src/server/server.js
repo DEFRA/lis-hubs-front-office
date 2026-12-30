@@ -25,6 +25,7 @@ import { securityHeaders } from '@defra/lis-infra-ui-services/security-headers'
 import { setupProxy } from '@defra/lis-infra-ui-services/proxy/setup-proxy'
 
 import { config } from '#config/config.js'
+import { copy } from '#server/copy/index.js'
 import { auth } from '#server/routes/auth/index.js'
 import { health } from '#server/routes/health/index.js'
 import { home } from '#server/routes/home/index.js'
@@ -59,7 +60,8 @@ const proxy = createProxyPlugin({
 const nunjucksConfig = createNunjucksConfig({
   config,
   logger,
-  gtmId: config.get('gtmId')
+  gtmId: config.get('gtmId'),
+  copy
 })
 
 // Listed on the cookies page; every cookie the hub sets is essential. The
@@ -67,13 +69,17 @@ const nunjucksConfig = createNunjucksConfig({
 const essentialCookies = [
   {
     name: sessionCookieName,
-    purpose: 'Keeps you signed in as you move between pages',
-    expires: 'After 4 hours, or when you sign out'
+    // LRS-0500 Keeps you signed in as you move between pages
+    purpose: copy('LRS-0500'),
+    // LRS-0501 After 4 hours, or when you sign out
+    expires: copy('LRS-0501')
   },
   {
     name: 'cookies_policy',
-    purpose: 'Saves your cookie consent settings',
-    expires: 'After 1 year'
+    // LRS-0502 Saves your cookie consent settings
+    purpose: copy('LRS-0502'),
+    // LRS-0503 After 1 year
+    expires: copy('LRS-0503')
   }
 ]
 

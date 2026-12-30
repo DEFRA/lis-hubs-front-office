@@ -1,3 +1,7 @@
+{# LRS-0548 Holding sections
+   LRS-0556 Changes such as registrations, movements and deaths may take up to 24 hours...
+   LRS-0557 Your services
+   LRS-0558 Help and support #}
 {% extends 'layouts/page.njk' %}
 
 {% from "status-card/macro.njk" import lisStatusCard %}
@@ -11,14 +15,14 @@
   {% endif %}
 
   {{ lisSubNavigation({
-    label: "Holding sections",
+    label: copy('LRS-0548'),
     classes: "govuk-!-margin-bottom-5",
     items: tabs
   }) }}
 
   {{ govukInsetText({
     classes: "govuk-!-margin-top-0",
-    text: "Changes such as registrations, movements and deaths may take up to 24 hours to move from ‘In progress’."
+    text: copy('LRS-0556')
   }) }}
 
   {% for section in speciesSections %}
@@ -41,7 +45,7 @@
 
       <div class="govuk-grid-row">
         <div class="govuk-grid-column-one-half">
-          <h3 class="govuk-heading-m">Your services</h3>
+          <h3 class="govuk-heading-m">{{ copy('LRS-0557') }}</h3>
           <ul class="govuk-list">
             {% for link in section.services %}
               <li><a class="govuk-link govuk-link--no-visited-state" href="{{ link.href }}">{{ link.text }}</a></li>
@@ -49,7 +53,7 @@
           </ul>
         </div>
         <div class="govuk-grid-column-one-half">
-          <h3 class="govuk-heading-m">Help and support</h3>
+          <h3 class="govuk-heading-m">{{ copy('LRS-0558') }}</h3>
           <ul class="govuk-list">
             {% for link in section.help %}
               <li><a class="govuk-link govuk-link--no-visited-state" href="{{ link.href }}">{{ link.text }}</a></li>

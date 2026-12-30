@@ -3,6 +3,7 @@
 import { withErrorContext } from '@defra/lis-infra-ui-services/errors'
 import { statusCodes } from '@defra/lis-infra-ui-services/status-codes'
 
+import { copy } from '#server/copy/index.js'
 import { ACCESS_DENIED_PATH } from '../index.js'
 
 export const accessDenied = {
@@ -14,7 +15,8 @@ export const accessDenied = {
      */
     register(server) {
       server.route(
-        withErrorContext('Access permissions', [
+        // LRS-0509 Access permissions
+        withErrorContext(copy('LRS-0509'), [
           {
             method: 'GET',
             path: ACCESS_DENIED_PATH,
@@ -23,8 +25,8 @@ export const accessDenied = {
             handler(request, h) {
               return h
                 .view('auth/access-denied/index', {
-                  pageTitle:
-                    'You do not have permission to use this service yet',
+                  // LRS-0510 You do not have permission to use this service yet
+                  pageTitle: copy('LRS-0510'),
                   ...(request.auth.isAuthenticated
                     ? { signOutHref: '/signout' }
                     : {})
