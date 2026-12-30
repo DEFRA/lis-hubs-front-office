@@ -1,15 +1,10 @@
-{# LRS-0540 My holdings
-   LRS-0541 CPH
-   LRS-0542 Holding name
-   LRS-0543 Postcode
-   LRS-0544 Role #}
 {% extends 'layouts/page.njk' %}
 
 {% from "sortable-paginated-table/macro.njk" import sortablePaginatedTable %}
 {% from "not-supplied/macro.njk" import notSupplied %}
 
 {% block content %}
-  <h1 class="govuk-heading-xl">{{ copy('LRS-0540') }}</h1>
+  <h1 class="govuk-heading-xl">{{ copy('frontOffice.title.holdings') }}</h1>
 
   {% set notSuppliedHtml = notSupplied() %}
 
@@ -27,12 +22,12 @@
   {%- endfor -%}
 
   {{ sortablePaginatedTable({
-    caption: copy('LRS-0540'),
+    caption: "My holdings",
     columns: [
-      { text: copy('LRS-0541') },
-      { text: copy('LRS-0542') },
-      { text: copy('LRS-0543') },
-      { text: copy('LRS-0544') }
+      { text: "CPH" },
+      { text: "Holding name" },
+      { text: "Postcode" },
+      { text: "Role" }
     ],
     firstCellIsHeader: true,
     rows: rows

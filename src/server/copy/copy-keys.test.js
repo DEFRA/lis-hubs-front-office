@@ -1,18 +1,18 @@
 import path from 'node:path'
 
-import { checkCopyCodes } from '@defra/lis-infra-ui-services/copy/check'
+import { checkCopyKeys } from '@defra/lis-infra-ui-services/copy/check'
 import { describe, expect, test } from 'vitest'
 
 import { en } from './en.js'
 
-describe('copy codes', () => {
-  test('every code used is in a language file, and every entry is used and quoted', () => {
+describe('copy keys', () => {
+  test('every key used is in a language file, and every entry is used', () => {
     // Act
-    const problems = checkCopyCodes({
+    const problems = checkCopyKeys({
       sourceDir: path.resolve(import.meta.dirname, '../..'),
       languageFilePath: path.resolve(import.meta.dirname, 'en.js'),
       entries: en,
-      block: { from: 'LRS-0500', to: 'LRS-0999' }
+      prefix: 'frontOffice'
     })
 
     // Assert

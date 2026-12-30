@@ -2,7 +2,6 @@
 
 import { withErrorContext } from '@defra/lis-infra-ui-services/errors'
 
-import { copy } from '#server/copy/index.js'
 import { homeController } from './controller.js'
 
 export const home = {
@@ -14,8 +13,7 @@ export const home = {
      */
     register(server) {
       server.route(
-        // LRS-0515 Your holdings
-        withErrorContext(copy('LRS-0515'), [
+        withErrorContext('Your holdings', [
           {
             method: 'GET',
             path: '/',

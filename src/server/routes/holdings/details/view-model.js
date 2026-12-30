@@ -29,42 +29,32 @@ export function toHoldingDetailsViewModel(cph, holding) {
 
   /** @type {SummaryRow[]} */
   const holdingRows = [
-    // LRS-0550 CPH number
-    { key: copy('LRS-0550'), text: cph },
-    // LRS-0542 Holding name
-    { key: copy('LRS-0542'), text: name },
-    // LRS-0551 Address
-    { key: copy('LRS-0551'), lines: (holding.address ?? []).filter(Boolean) },
+    { key: 'CPH number', text: cph },
+    { key: 'Holding name', text: name },
+    { key: 'Address', lines: (holding.address ?? []).filter(Boolean) },
     {
-      // LRS-0552 Herd marks
-      // LRS-0553 Herd mark
-      key: herdMarks.length > 1 ? copy('LRS-0552') : copy('LRS-0553'),
+      key: herdMarks.length > 1 ? 'Herd marks' : 'Herd mark',
       lines: herdMarks,
-      // LRS-0554 Not recorded
-      emptyText: copy('LRS-0554')
+      emptyText: 'Not recorded'
     }
   ]
 
   /** @type {SummaryRow[]} */
   const correspondenceRows = [
     {
-      // LRS-0551 Address
-      key: copy('LRS-0551'),
+      key: 'Address',
       lines: (holding.correspondence_address ?? []).filter(Boolean)
     }
   ]
 
   return {
-    // LRS-0546 Holding details
-    pageTitle: `${copy('LRS-0546')} - ${name || cph}`,
+    pageTitle: `${copy('frontOffice.title.holdingDetails')} - ${name || cph}`,
     cph,
     holdingName: name,
     tabs: [
-      // LRS-0547 Overview
-      { text: copy('LRS-0547'), href: `/holdings/${cph}` },
+      { text: 'Overview', href: `/holdings/${cph}` },
       {
-        // LRS-0546 Holding details
-        text: copy('LRS-0546'),
+        text: 'Holding details',
         href: `/holdings/${cph}/details`,
         active: true
       }

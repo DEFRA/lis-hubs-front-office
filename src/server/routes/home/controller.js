@@ -20,10 +20,8 @@ export const homeController = {
 
     if (!authenticatedUser) {
       return h.view('home/welcome', {
-        // LRS-0516 Welcome
-        pageTitle: copy('LRS-0516'),
-        // LRS-0517 Livestock Information Service (LIS) for cattle
-        heading: copy('LRS-0517'),
+        pageTitle: copy('frontOffice.title.welcome'),
+        heading: copy('frontOffice.heading.welcome'),
         supportedSpecies: SPECIES,
         supportedSpokes: MODULES,
         loginUrl: '/auth/login?returnUrl=/'
@@ -36,8 +34,7 @@ export const homeController = {
 
     if (holdings.length === 0) {
       return h.view('home/no-holdings', {
-        // LRS-0540 My holdings
-        pageTitle: copy('LRS-0540')
+        pageTitle: copy('frontOffice.title.holdings')
       })
     }
     if (holdings.length === 1) {
@@ -45,8 +42,7 @@ export const homeController = {
     }
 
     return h.view('home/holdings', {
-      // LRS-0540 My holdings
-      pageTitle: copy('LRS-0540'),
+      pageTitle: copy('frontOffice.title.holdings'),
       holdings
     })
   }

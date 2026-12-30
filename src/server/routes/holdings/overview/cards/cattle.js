@@ -38,28 +38,24 @@ import { copy } from '#server/copy/index.js'
 // is appended to the spoke's holding mount.
 const services = [
   {
-    // LRS-0563 Register a cattle birth
-    text: copy('LRS-0563'),
+    text: 'Register a cattle birth',
     module: 'cattle-register',
     permission: PERMISSIONS.cattleRegisterWrite
   },
   {
-    // LRS-0564 Report a cattle off-movement
-    text: copy('LRS-0564'),
+    text: 'Report a cattle off-movement',
     module: 'cattle-move',
     path: '/off',
     permission: PERMISSIONS.cattleMoveWrite
   },
   {
-    // LRS-0565 Report a cattle on-movement
-    text: copy('LRS-0565'),
+    text: 'Report a cattle on-movement',
     module: 'cattle-move',
     path: '/on',
     permission: PERMISSIONS.cattleMoveWrite
   },
   {
-    // LRS-0566 Report a cattle death
-    text: copy('LRS-0566'),
+    text: 'Report a cattle death',
     module: 'cattle-death',
     permission: PERMISSIONS.cattleDeathWrite
   }
@@ -67,13 +63,11 @@ const services = [
 
 const help = [
   {
-    // LRS-0567 GOV.UK guidance for cattle
-    text: copy('LRS-0567'),
+    text: 'GOV.UK guidance for cattle',
     href: 'https://www.gov.uk/government/collections/keeping-cattle-bison-and-buffalo-in-england-and-wales'
   },
   {
-    // LRS-0568 Contact BCMS
-    text: copy('LRS-0568'),
+    text: 'Contact BCMS',
     href: 'https://www.gov.uk/government/organisations/british-cattle-movement-service'
   }
 ]
@@ -92,33 +86,26 @@ const help = [
 export function toCattleSection({ cph, cattle }, user) {
   return {
     code: 'ctt',
-    // LRS-0559 Cattle
-    label: copy('LRS-0559'),
+    label: 'Cattle',
     cards: cattle
       ? [
           {
-            // LRS-0504 Cattle on holding
-            label: copy('LRS-0504'),
+            label: 'Cattle on holding',
             count: cattle.on_holding,
             status: 'green',
             href: getMountPath('cattle-home', 'holding', { cph })
           },
+          { label: 'In progress', count: cattle.in_progress, status: 'amber' },
           {
-            // LRS-0560 In progress
-            label: copy('LRS-0560'),
-            count: cattle.in_progress,
-            status: 'amber'
-          },
-          {
-            // LRS-0561 Cattle with errors
-            label: copy('LRS-0561'),
+            label: 'Cattle with errors',
             count: cattle.with_errors,
             status: 'red'
           }
         ]
       : [],
-    // LRS-0562 Cattle information is currently unavailable...
-    unavailableText: cattle ? undefined : copy('LRS-0562'),
+    unavailableText: cattle
+      ? undefined
+      : copy('frontOffice.body.cattleUnavailable'),
     services: services
       .filter(({ permission }) => hasPermission(user, { permission, cph }))
       .map(({ text, module, path = '' }) => ({
