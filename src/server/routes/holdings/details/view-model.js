@@ -1,5 +1,7 @@
 /** @import { HoldingDetails } from '#server/common/helpers/cattle-home-be4fe-client.js' */
 
+import { copy } from '#server/copy/index.js'
+
 /**
  * One summary list row. A missing or empty value shows `emptyText` when
  * given, otherwise the "Not supplied" tag.
@@ -46,7 +48,7 @@ export function toHoldingDetailsViewModel(cph, holding) {
   ]
 
   return {
-    pageTitle: `Holding details - ${name || cph}`,
+    pageTitle: `${copy('frontOffice.title.holdingDetails')} - ${name || cph}`,
     cph,
     holdingName: name,
     tabs: [

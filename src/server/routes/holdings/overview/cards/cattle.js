@@ -4,6 +4,8 @@ import {
 } from '@defra/lis-hubs-infra-access/authorization'
 import { getMountPath } from '@defra/lis-hubs-infra-registry'
 
+import { copy } from '#server/copy/index.js'
+
 /**
  * @import { HoldingSummary } from '../view-model.js'
  */
@@ -103,7 +105,7 @@ export function toCattleSection({ cph, cattle }, user) {
       : [],
     unavailableText: cattle
       ? undefined
-      : 'Cattle information is currently unavailable. Refresh the page in your browser or try again later.',
+      : copy('frontOffice.body.cattleUnavailable'),
     services: services
       .filter(({ permission }) => hasPermission(user, { permission, cph }))
       .map(({ text, module, path = '' }) => ({

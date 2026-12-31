@@ -40,9 +40,9 @@
     items: tabs
   }) }}
 
-  <h2 class="govuk-heading-m">Holding details</h2>
+  <h2 class="govuk-heading-m">{{ copy('frontOffice.title.holdingDetails') }}</h2>
   {{ summaryRowsFor(holdingRows) }}
 
-  <h2 class="govuk-heading-m">Correspondence details</h2>
+  <h2 class="govuk-heading-m">{{ copy('frontOffice.heading.correspondenceDetails') }}</h2>
   {{ summaryRowsFor(correspondenceRows) }}
 {% endblock %}

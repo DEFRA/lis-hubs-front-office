@@ -35,6 +35,9 @@ describe('#accessDenied', () => {
     expect(response.result).toContain(
       'You do not have permission to use this service yet'
     )
+    expect(response.result).toMatch(
+      /<title>\s*You do not have permission to use this service yet/
+    )
     expect(response.result).not.toContain('Sign out')
   })
 

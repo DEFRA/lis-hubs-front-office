@@ -8,33 +8,33 @@
       </h1>
 
       <p class="govuk-body">
-        Report cattle births, movements and deaths, browse your animal’s digital record and manage your holding details.
+        {{ copy('frontOffice.body.welcomeLead') }}
       </p>
     </div>
   </div>
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-    <p class="govuk-body">Use this service to:</p>
+    <p class="govuk-body">{{ copy('frontOffice.body.welcomeUse') }}</p>
 
       <ul class="govuk-list govuk-list--bullet">
-        <li>Report births, deaths and movements of your cattle</li>
-        <li>Maintain an online record of animals on your holding</li>
-        <li>View an animal's digital record</li>
-        <li>Edit animal details (where allowed)</li>
-        <li>View and update your holding details</li>
+        <li>{{ copy('frontOffice.body.welcomeUseReport') }}</li>
+        <li>{{ copy('frontOffice.body.welcomeUseRecord') }}</li>
+        <li>{{ copy('frontOffice.body.welcomeUseView') }}</li>
+        <li>{{ copy('frontOffice.body.welcomeUseEdit') }}</li>
+        <li>{{ copy('frontOffice.body.welcomeUseHolding') }}</li>
       </ul>
 
-      <h2 class="govuk-heading-m">Sign in or create an account</h2>
+      <h2 class="govuk-heading-m">{{ copy('frontOffice.heading.signIn') }}</h2>
 
       <p class="govuk-body">
-        You’ll need to sign into your Defra account to use the Livestock Information Service. If you do not have an account, you will be able to create one.
+        {{ copy('frontOffice.body.signIn') }}
       </p>
 
-      <p class="govuk-body">To create an account, you'll need:</p>
+      <p class="govuk-body">{{ copy('frontOffice.body.createAccount') }}</p>
       <ul class="govuk-list govuk-list--bullet">
-        <li>your County Parish Holding (CPH) number</li>
-        <li>your email address associated with the CPH number</li>
-        <li>to be registered as a cattle keeper with the Rural Payments Agency (RPA) and the Animal and Plant Health Agency (APHA)</li>
+        <li>{{ copy('frontOffice.body.createAccountCph') }}</li>
+        <li>{{ copy('frontOffice.body.createAccountEmail') }}</li>
+        <li>{{ copy('frontOffice.body.createAccountRegistered') }}</li>
       </ul>
 
       {{ govukButton({
@@ -44,15 +44,15 @@
       }) }}
 
       <h2 class="govuk-heading-m">
-        About the Livestock Information Service
+        {{ copy('frontOffice.heading.about') }}
       </h2>
 
       <p class="govuk-body">
-        The Livestock Information Service (LIS) is the official cattle traceability service for England – replacing the Cattle Tracing System (CTS) managed by the British Cattle Movement Service (BCMS).
+        {{ copy('frontOffice.body.aboutService') }}
       </p>
 
       <p class="govuk-body">
-        LIS provides a secure, single sign-on platform for livestock keepers and those across the supply chain to report cattle births, movements and deaths in England.
+        {{ copy('frontOffice.body.aboutPlatform') }}
       </p>
 
     </div>
@@ -61,7 +61,7 @@
 
       <aside aria-labelledby="related-content-title">
         <h2 class="govuk-heading-s" id="related-content-title">
-          Related content
+          {{ copy('frontOffice.heading.relatedContent') }}
         </h2>
         <nav aria-labelledby="related-content-title">
           <ul class="govuk-list govuk-!-font-size-16">

@@ -4,7 +4,7 @@
 {% from "not-supplied/macro.njk" import notSupplied %}
 
 {% block content %}
-  <h1 class="govuk-heading-xl">My holdings</h1>
+  <h1 class="govuk-heading-xl">{{ copy('frontOffice.title.holdings') }}</h1>
 
   {% set notSuppliedHtml = notSupplied() %}
 

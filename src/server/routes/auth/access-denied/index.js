@@ -3,6 +3,7 @@
 import { withErrorContext } from '@defra/lis-infra-ui-services/errors'
 import { statusCodes } from '@defra/lis-infra-ui-services/status-codes'
 
+import { copy } from '#server/copy/index.js'
 import { ACCESS_DENIED_PATH } from '../index.js'
 
 export const accessDenied = {
@@ -23,8 +24,7 @@ export const accessDenied = {
             handler(request, h) {
               return h
                 .view('auth/access-denied/index', {
-                  pageTitle:
-                    'You do not have permission to use this service yet',
+                  pageTitle: copy('frontOffice.title.accessDenied'),
                   ...(request.auth.isAuthenticated
                     ? { signOutHref: '/signout' }
                     : {})

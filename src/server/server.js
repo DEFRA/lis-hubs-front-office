@@ -25,6 +25,7 @@ import { securityHeaders } from '@defra/lis-infra-ui-services/security-headers'
 import { setupProxy } from '@defra/lis-infra-ui-services/proxy/setup-proxy'
 
 import { config } from '#config/config.js'
+import { copy } from '#server/copy/index.js'
 import { auth } from '#server/routes/auth/index.js'
 import { health } from '#server/routes/health/index.js'
 import { home } from '#server/routes/home/index.js'
@@ -59,7 +60,8 @@ const proxy = createProxyPlugin({
 const nunjucksConfig = createNunjucksConfig({
   config,
   logger,
-  gtmId: config.get('gtmId')
+  gtmId: config.get('gtmId'),
+  copy
 })
 
 // Listed on the cookies page; every cookie the hub sets is essential. The

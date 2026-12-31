@@ -120,6 +120,23 @@ describe('#frontOfficeServer', () => {
     expect(response.result).toContain('Livestock Information')
   })
 
+  test('Should list the essential cookies on the cookies page', async () => {
+    // Act
+    const response = await server.inject({
+      method: 'GET',
+      url: '/cookies'
+    })
+
+    // Assert
+    expect(response.statusCode).toBe(200)
+    expect(response.result).toContain(
+      'Keeps you signed in as you move between pages'
+    )
+    expect(response.result).toContain('After 4 hours, or when you sign out')
+    expect(response.result).toContain('Saves your cookie consent settings')
+    expect(response.result).toContain('After 1 year')
+  })
+
   test('Should render the page not found page for an unknown path', async () => {
     // Act
     const response = await server.inject({
